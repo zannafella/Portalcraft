@@ -222,6 +222,12 @@ Out main(float2 vpos : VPOS)
 		uvHit = uvBest;
 		if (zBest > 1e8)
 			skyFill = Sky.x > 0.5; // (nothing there: Minecraft's sky, or Portal 2's world)
+		else if (Sky.x < 0.5 && zBest <= mc_depth(at) + 2.0 + 0.02 * zBest)
+		{
+			// nothing farther around that edge: in Portal 2's maps, Portal 2's own world is what is behind, so leave
+			// the gap. (Copying the thing itself streaked it up the screen when nothing of Minecraft's was around it: a
+			// stone block or a Bluestone line on a chamber floor became tall columns - sp_a2_laser_intro, 2026-11-22.)
+		}
 		else
 			tHit = max((-zBest - McA.z) / min(b.z, -1e-4), zNear);
 	}
@@ -290,9 +296,18 @@ Out main(float2 vpos : VPOS)
 		// whose depth this is is solid. (Handed on to Portalcraft.fx, it was blended over whatever Portal 2 has behind:
 		// in a hole dug into its wall, its far-off world - the white seam again.)
 		const float2 tx = McTexel.x > 0.0 ? McTexel.xy : float2(1.0 / 1920.0, 1.0 / 1080.0);
-		const float4 own = tex2Dlod(sWorld, float4((floor(uvHit / tx) + 0.5) * tx, 0, 0)).bgra;
+		const float2 centre = (floor(uvHit / tx) + 0.5) * tx;
+		const float4 own = tex2Dlod(sWorld, float4(centre, 0, 0)).bgra;
 		if (own.a >= 0.98)
 			world = own;
+		else if (own.a > 0.0 && Opaque.x > 0.5 && abs(tex2Dlod(sODepth, float4(centre, 0, 0)).r - tex2Dlod(sDepth, float4(centre, 0, 0)).r) <= 1e-7)
+		{
+			// a cut-out pixel (a Bluestone line, a rail, leaves): drawn with the solid things, but its alpha is its
+			// texture's - under 1 farther off, where the texture is mipmapped. Solid all the same (its depth is the solid
+			// things' own); taken for see-through, it was left to the end and lost there - the line thinned and went
+			// with distance (ZannaFella, 2026-11-24: "Bluestone culls weird")
+			world = float4(own.rgb, 1.0);
+		}
 	}
 	if (world.a < 0.98)
 	{

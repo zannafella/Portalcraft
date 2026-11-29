@@ -432,6 +432,11 @@ float4 PS_Composite(float4 pos : SV_Position, float2 uv : TEXCOORD) : SV_Target
 
 	float4 world = inside ? mc_world(muv) : 0.0;
 	world.rgb *= world.a > 0.0 ? 1.0 : 0.0;
+	// a cut-out pixel (a Bluestone line, a rail, leaves) is solid whatever its alpha (its texture's, under 1 where
+	// mipmapped): its depth is the solid things' own (PortalcraftEarly.hlsl draws it in as solid, too)
+	if (PcOpaqueDepth && inside && world.a > 0.0 && world.a < 0.98
+		&& abs(tex2Dlod(sODepth, float4(muv, 0, 0)).r - tex2Dlod(sDepth, float4(muv, 0, 0)).r) <= 1e-7)
+		world.a = 1.0;
 	// Portal 2's own surface (Minecraft lights its own): Minecraft's torches and lava light it
 	if (!(inside && world.a > 0.0) && zh < 1e8 && DebugView == 0)
 		host = mc_lights(host, surface, normal);

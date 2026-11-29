@@ -224,8 +224,9 @@ eat. Mob hits knock you back. Dying in one game kills you in the other.
   on: laser emitters, blue and orange portal emitters (the first blue opens onto the first orange, and so on), hard
   light bridges, excursion funnels and reverse funnels, sentry turrets, emancipation grills and laser fields (from wall
   to wall across a passage, up to 4 blocks high; Minecraft items dropped through any grill fizzle away). They stay, in Portal 2's saves too, until the **Aperture Science
-  Remover Stick** takes them away. It takes the map's own testing elements as well; yours come back into your
-  inventory.
+  Remover Stick** takes them away. It takes the map's own testing elements as well (laser emitters and receivers,
+  relays, bridges, funnels, turrets, grills, buttons, chamber doors, cube droppers, faith plates); yours come back into
+  your inventory.
 - *The A.S.M.B.U.T.S.* (Aperture Science Modified Bundle with Unrestricted Temporal Storage): use it on one of Portal
   2's loose objects (security cameras, bottles, any loose prop) to store it whole, up to 6 of them; use it anywhere
   else, or sneak, to put the top one back where you're looking. Hover it in your inventory to see what's inside (a
@@ -441,6 +442,19 @@ you wake up in Minecraft's own world (sp_mc_overworld) with a Weighted Companion
 you. / Because you are love." From there, **Back to the test chambers** goes to Portal 2's main menu. Loading any
 chamber save makes it work as usual again.
 
+## Books
+The **Aperture Science Survival Guide** (the Survival Kit's) has its own icon. Its pages come from the text (Edit Text:
+`portalcraft.guide.page1`, `page2`, ...), as many as there are. Add pages and the copies people already have update.
+
+**Better Books** (Portalcraft... > Preferences, on by default) makes every book easier to read:
+- the book sits in the middle of the screen;
+- it opens at the page you left it on;
+- a search box sits beside Done. Typing jumps to the first page with that text, and the items in the recipe pictures
+  count too ("heal" finds the Heal recipe). Enter goes to the next match and Shift+Enter to the one before, Ctrl+F
+  gets you to the box, and the box shows which match you're on ("2/5"). Matches on the page are highlighted.
+
+Lecterns stay as they are.
+
 ## Edit Text
 **`Edit-Text.bat`** (in the source code, not the player package: it edits the mod's sources; needs Python 3) opens a
 page in your browser with every piece of Portalcraft's text: each item's name, description and how-it-works lines (an
@@ -489,6 +503,13 @@ Portal 2 closes; typing just the name shows the value and what it does.
   nine tenths of the height, and crouching and swimming shrink in proportion. Minecraft's player is scaled with the
   height (its own box stays square). Any size other than Minecraft's is yours in both modes; otherwise Portal mode is
   Chell's size, as always.
+- `mc_portal_size` (**Smaller Portals**): `mc_portal_size small` makes every portal 48 x 96 units (1.5 x 3 blocks;
+  Portal 2's own are 64 x 112), and `mc_portal_size <width> <height>` any size from 16 x 32 up to Portal 2's own, in
+  units (32 to a block). `mc_portal_size off` goes back to Portal 2's size. Unlike the other settings it's kept (in
+  `runtime\portal_size`). Smaller portals go where Portal 2's wouldn't fit: on Minecraft's portalable blocks they take
+  the blocks their size covers (2 x 3 for `small`), and on Portal 2's own white surfaces they go on strips too narrow or
+  too short for a normal portal (a shot near a strip's edge slides onto it). The glow ring around a portal stays Portal
+  2's size.
 - `cl_show_mcstandin 1` (debugging): draws the invisible boxes that stand in for Minecraft's blocks in Portal 2 (what
   you stand on, what lasers stop at) near you, through walls: green for blocks, yellow for the laser twins of blocks
   beside a beam, blue for floors over goo.
@@ -500,6 +521,11 @@ Portal 2 closes; typing just the name shows the value and what it does.
   `mc_p2_demo play name` plays it back: Minecraft opens a copy of the world as it was there (your own world is never
   touched) and follows the demo, then goes back to your world when it ends. `mc_p2_demo list` lists them. Each one is
   a folder in `runtime\demos\` (about 30 MB: a copy of the part of your world around you).
+- `mcp2_map_clear` (debugging): takes every cube (any kind, the map's own too) and every testing element placed from
+  Minecraft out of the map. `mcp2_map_clear all` also takes the map's own testing elements, as the Remover Stick
+  would. Only reloading the map brings them back.
+- `soundprobe_start` / `soundprobe_stop` (debugging): writes down every sound Portal 2 plays in between - when, which
+  sound file and what played it - in `runtime\soundprobes\`, with a count of each at the end.
 
 ## Playtesting: reporting a bug
 Say what you were doing, which chapter or map it was (Portal 2's console: `status` shows it), and whether you were in
