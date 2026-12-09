@@ -527,7 +527,7 @@ Type these into Portal 2's console (` key). They are there once a map has loaded
 Portal 2 closes; typing just the name shows the value and what it does.
 - `mc_function_key_toggle 1`: Minecraft's function keys work in Portal mode too, instead of Portal 2's binds on them.
   F1 hides Minecraft's HUD, F2 takes a Minecraft screenshot, F3 (and the F3 + key combinations) shows Minecraft's debug
-  screen, and F5 switches the camera as in Minecraft (Minecraft's player stands in for Chell while it's on). F4 and F6
+  screen, and F5 switches the camera as in Minecraft, showing Chell (with `sv_cheats 0`, Minecraft's player). F4 and F6
   to F12 stay Portal 2's: Minecraft has no use for them. `0` (the default) turns it off.
 - `player_size_x`, `player_size_y`, `player_size_z`: the player's size in blocks, from 0.1 to 16, in both modes. x runs
   along Minecraft's east-west axis, z north-south, y is the height; Minecraft's own size is 0.6, 1.8, 0.6, and any of
