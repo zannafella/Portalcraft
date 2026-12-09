@@ -447,13 +447,26 @@ float4 PS_Composite(float4 pos : SV_Position, float2 uv : TEXCOORD) : SV_Target
 	// composite left the surface in front (PortalcraftEarly.hlsl) - it shows under the water's tint. So does a portal
 	// on the ground under the water (a unit off it: too close to tell from the ground by depth - and through it, Portal
 	// 2's depth is what is seen through it): the ray meets it under the water.
-	if (PcOpaqueDepth && inside && world.a >= 0.98 && DebugView == 0)
+	// - The solid thing's depth on this ray is where along it Minecraft's camera has it that far off, as the early
+	//   composite puts it in. (Taken from the water's own along Minecraft's ray, it was off by the cameras' distance
+	//   apart: moving, Minecraft's own ground under the water - the early composite's depth - came out a Portal 2
+	//   surface in front of it, and the whole river turned deep blue; the user, 2026-12-06: "the water being weird".)
+	//   Nearer than that by a little more than any depth bias and the margin errors grow with, as the early
+	//   composite's own check: Minecraft's ground stays Minecraft's.
+	// - Not the gun in the hand: Portal 2 draws its view model at the near end of the depth range (7.8 units at most).
+	//   With the eye just over the water, its lower part was tinted, as if it were under the surface.
+	// - In Minecraft's own world the early composite put the see-through pixels in too (water over a leaf's or a
+	//   seagrass blade's mipmapped edge): those are tinted alike. (Left out, the edges stayed as they were: the blue
+	//   lay over seagrass and the gun with dotted outlines in it.)
+	if (PcOpaqueDepth && inside && (world.a >= 0.98 || (PcSurface && PcEarly && world.a > 0.0)) && zh > 8.0 && DebugView == 0)
 	{
 		const float zt = mc_depth(muv);
 		const float zo = mc_linear(tex2Dlod(sODepth, float4(muv, 0, 0)).r);
-		const float zSolid = zm * zo / max(zt, 1e-3);
+		const float rz = dot(PcWarpRow2, ray);
+		const float zSolid = rz < -1e-4 ? (-zo - PcWarpT.z) / rz : zm * zo / max(zt, 1e-3);
+		const float margin = allow + 2.0 + 0.02 * zSolid;
 		const float tp = portal_hit(PcCamR * ray.x + PcCamU * ray.y - PcCamF * ray.z);
-		if (zo < 1e8 && zo > zt + 2.0 && zh > zm + allow && (zh < zSolid - allow || (tp > zm && tp < zSolid + allow)))
+		if (zo < 1e8 && zo > zt + 2.0 && zh > zm + allow && (zh < zSolid - margin || (tp > zm && tp < zSolid + allow)))
 		{
 			const float3 tint = PcFog.z > 0.5 ? PcFogColor : float3(0.17, 0.32, 0.62);
 			return float4(lerp(host, tint, 0.45), 1.0);

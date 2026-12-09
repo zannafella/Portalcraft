@@ -30,7 +30,8 @@ float4 Fog : register(c10);     // this picture's fluid fog: x start, y end (uni
                                 // the exit portal on: the fluid there), z 1 when on
 float4 FogColor : register(c11);
 float4 Clip : register(c12);     // through a portal: the exit portal's plane, t * (x + ndc.x y + ndc.y z) + w (> 0: in front)
-float4 ClipOn : register(c13);   // x: 1 through a portal; y: 1 when Minecraft fogged this picture itself (its own world)
+float4 ClipOn : register(c13);   // x: 1 through a portal; y: 1 when Minecraft fogged this picture itself (its own world);
+                                 // z: 1 the player standing in the portal, w: the exit portal (PortalF..U's index)
 float4 Opaque : register(c14);   // x: 1 when sODepth is Minecraft's solid-only depth
 float4 Sky : register(c15);      // x: 1 in Minecraft's own world (sp_mc_overworld): Minecraft's sky where it has no surface
 float4 ObliqueQ : register(c16); // a frame through a portal: its near plane is the exit portal's (q, w in units)
@@ -38,7 +39,7 @@ float4 Oblique : register(c17);  // x: 1 when the depth is that oblique kind
 float4 PortalF[2] : register(c18); // the open portals: along each one's facing, right and up (units from its centre) a
 float4 PortalR[2] : register(c20); // point on the ray is t * (x + ndc.x y + ndc.y z) + w
 float4 PortalU[2] : register(c22);
-float4 Portals : register(c24);    // x: how many are open
+float4 Portals : register(c24);    // x: how many are open; y, z their half width and height (units)
 float4 McTexel : register(c25);    // Minecraft's picture: x, y one pixel (0..1), z, w its size (0: an older add-on)
 float4 NearFog : register(c26);    // through a portal: the fluid the player's eye is in, up to the portal (as Fog)
 float4 NearFogColor : register(c27);
@@ -104,6 +105,24 @@ Out main(float2 vpos : VPOS)
 	{
 		const float k = Clip.x + ndc.x * Clip.y + ndc.y * Clip.z;
 		dExit = k > 1e-6 ? max(-Clip.w / k, 0.0) * rayLen : 0.0;
+		// the player standing in the portal (compositor.cpp straddle): this goes over the player's own view, so only the
+		// rays that come out through the exit portal - heading out of it, and from a camera behind it (the eye in front of
+		// the portal it stands in) crossing its plane inside the opening; from one in front of it (the eye a little past
+		// the plane) every ray heading out. The rest stays the player's own view.
+		if (ClipOn.z > 0.5)
+		{
+			clip(k - 1e-5);
+			if (Clip.w < 0.0)
+			{
+				const float tc = -Clip.w / k;
+				const float4 R = ClipOn.w > 0.5 ? PortalR[1] : PortalR[0];
+				const float4 U = ClipOn.w > 0.5 ? PortalU[1] : PortalU[0];
+				// (inside the opening: Portals.yz its half size - Smaller Portals' too; 0 from an older add-on)
+				const float a = (tc * (R.x + ndc.x * R.y + ndc.y * R.z) + R.w) / (Portals.y > 0.0 ? Portals.y : 32.0);
+				const float c = (tc * (U.x + ndc.x * U.y + ndc.y * U.z) + U.w) / (Portals.z > 0.0 ? Portals.z : 56.0);
+				clip(1.0 - a * a - c * c);
+			}
+		}
 	}
 
 	// march from near to far in log steps: the first point behind Minecraft's surface is where Minecraft is seen

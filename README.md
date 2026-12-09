@@ -148,13 +148,27 @@ wheel don't fire while it turns).
 clash with Minecraft's. A key bound to one of Minecraft's other controls (a mod's zoom key, advancements on L, the
 creative hotbar keys on C and X...) goes to Minecraft in both modes, never to Portal 2's bind for the same key.
 Moving, jumping, sneaking, sprinting, the mouse, the hotbar, inventory, chat and Minecraft's screenshot, fullscreen,
-hide-HUD (F1) and camera keys stay as above. To give a key back to Portal 2, unbind it in Minecraft's Controls.
+hide-HUD (F1) and camera keys stay as above. To give a key back to Portal 2, unbind it in Minecraft's Controls. In
+Minecraft mode the mouse wheel is then the hotbar's alone: Portal 2's binds on it (a zoom, say) don't run.
+
+**Minecraft Function Keys** (Portalcraft... > Crossovers > Controls, off by default): Minecraft's F1, F2, F3 and F5 work
+in Portal mode too (the same as `mc_function_key_toggle 1` in Portal 2's console, below).
 
 **MC Caption Mode** (Portalcraft..., off by default): with Portal 2's subtitles on, what its characters say goes to
 Minecraft's chat instead of Portal 2's caption box, in their colours (Wheatley's blue, GLaDOS's green...), and fades
 when Portal 2's caption would: as the line ends. Captions of sounds ([Clock Ticking]) stay Portal 2's. While it's on,
 the chat shows in Portal mode too. In cutscenes, or with Minecraft's HUD (F1) or chat hidden, Portal 2 shows its
 lines as ever.
+
+**Autosave** (Portalcraft... > The Basics..., under Saving, on by default, every 5 minutes; the slider beside it sets 1 to 30): after
+that many minutes of play in Portal 2's maps without a save (Portal 2's own chamber saves and quicksaves count too),
+Portal 2 autosaves - but only once nothing is about to hurt you: no monster after you or within 8 blocks, not burning,
+in lava, under water, freezing, poisoned or withering, at least half health, not hurt in the last 5 seconds, on the
+ground and not flying through the air. Dying loads the newest save, so you lose at most those minutes. With **Saves
+rewind Minecraft** (Balance) on, Minecraft goes back with it, and in Minecraft's own worlds (sp_mc_overworld, the Nether,
+the End) Minecraft keeps its own autosave on the same clock: dying there puts you back where you were then, with what
+you had, and the blocks placed and broken since (the world's own growing and decaying aside), mobs and items that came
+since and what your death dropped go. Minecraft's world itself is saved by Minecraft's own autosave as ever.
 
 **Minecraft's pause menu has a Portalcraft... button**: pick what crosses between the games (Minecraft movement,
 Minecraft HUD in Portal mode, Minecraft healing, Minecraft hurts Chell, knockback, solid blocks, lasers, explosions, spectator = noclip, pause
@@ -255,6 +269,9 @@ eat. Mob hits knock you back. Dying in one game kills you in the other.
   or slicing ("Your player drawn by Portal 2", Portalcraft... > Crossovers, on by default). Held items and trimmed
   armour still come from Minecraft's picture. You only see yourself through portals that face each other across a
   room: two portals on the same wall can't show you.
+- *F5 through portals (on by default; Portalcraft... > Crossovers, under Looks):* in F5, a portal behind you doesn't
+  stop the camera: it goes on through and comes out of the other portal, and you see yourself through it. Only the
+  camera goes; you stay where you are.
 - *Water and goo:* Minecraft water and lava flow over Portal 2's floors; you swim in them in either mode (Portal mode
   swims Minecraft's way while you're in deeper than your knees), with their fog. Flowing water
   carries cubes, turrets and Portal 2's other loose things along with it. Optionally Portal 2's goo is water too: you
@@ -348,8 +365,10 @@ The Overworld**, at the bottom of the list, goes straight there.
 - **Portals** go on the land: a portal needs 2 x 4 blocks of flat face (solid behind, open in front) near where it
   hits, and snaps to the block grid; on anything smaller it fizzles. A shot carries as far as you can see - a hill or a
   wall a hundred blocks off takes a portal too.
-- It's a separate Minecraft dimension (`portalcraft:surface`): nothing there touches the blocks you build in Portal 2's
-  maps. You arrive on the nearest dry land around its middle, and come back where you left.
+- It's Minecraft's real Overworld. Portal 2's test chambers are in a dimension of their own (`portalcraft:aperture`), so
+  nothing there touches the blocks you build in Portal 2's maps. You arrive on the nearest dry land around its middle,
+  and come back where you left. (A world from an older Portalcraft, with the chambers in the Overworld, is updated the
+  first time it opens. A zip backup of it goes into Minecraft's `backups` folder first.)
 - **It has no edge**, like Minecraft's own world. Portal 2's map is only 940 blocks across, so it follows you: each time
   you get 256 blocks from its middle, it moves back under you, with your portals, cubes and anything you placed. You
   shouldn't notice it happen. (Garry's Mod's Infinite Map Base addon fakes endless maps the same way.)
@@ -387,14 +406,26 @@ Minecraft's own portals work in Minecraft's world, and Portal 2 follows you into
   eight of Minecraft's world), and the End's outer islands are out there past its gateways. (Worlds made before this
   had a 940-block border; it's gone the next time you go there.)
 
-### A new Minecraft world
-These Minecraft chat commands only work in Minecraft's world (the `sp_mc_*` maps). Portal 2's maps reject them.
-- **`/newworld`** makes a new Minecraft world with a new seed: a new surface, Nether, End and any mod dimensions.
-  **The current one is deleted**, unless you add `keep_current_world:true`, which keeps it to load later.
-  `seed:<number or text>` picks the seed.
-- **`/loadworld [name]`** loads a kept world. With no name it loads the last one kept; Tab lists their names
-  (`world_1`, `world_2`, ...). The world you leave is kept too, unless you add `keep_current_world:false`.
-- Minecraft saves, closes and reopens its world for either one, which takes a few seconds. Portal 2 stays where it is, and
+### Minecraft worlds: /world
+Minecraft's own world (the surface, the Nether, the End and any mod dimensions) can be swapped for another, kept for
+later, renamed and deleted, with Minecraft chat commands. Portal 2's test chambers aren't part of it: they stay as they
+are whichever world you're in.
+- **`/world`** says which world you're in, whether it's saved, and which worlds are saved.
+- **`/world new [name] [seed] [options]`** makes a new world. With nothing else it's `world_<n>`, with a random seed
+  and Minecraft's default settings. The options are Minecraft's own world options: `type:flat`, `type:large_biomes`,
+  `type:amplified`, `biome:<biome>` (a world of one biome, like `biome:desert`), `structures:false`,
+  `bonus_chest:true`, and `seed:<number or text>`. For example: `/world new islands 1234 type:large_biomes`.
+- **`/world load [name]`** loads a saved world. With no name it loads the last one you left. Tab lists their names.
+- **`/world save [name]`** saves the world you're in, so it's kept when you leave it. Give it a name to save it under
+  that name.
+- **`/world rename [world] <new name>`** renames a world: the one you're in if you only give the new name.
+- **`/world delete <name>`** deletes a saved world for good, after asking you. You can't delete the world you're in.
+- **`/world postp2set [name]`** picks the world Portal 2's ending brings you to: the one you're in if you don't name
+  one. This needs **End poem ending** on (Crossover features), since that's the ending that ends in Minecraft's world.
+- **A world that isn't saved is deleted when you leave it.** `/world new` and `/world load` ask first ("Go on? [Y] [n]"):
+  click, or type Y or n in the chat. `/world save` before leaving keeps it.
+- `/world new` and `/world load` only work in Minecraft's world (the `sp_mc_*` maps). Portal 2's maps reject them.
+- Minecraft saves, closes and reopens its world for a new or loaded one, which takes a few seconds. Portal 2 stays where it is, and
   you arrive on the new surface. You keep your inventory, your Portal 2 progress and whatever you built in the test
   chambers. A bed you slept in over there is gone.
 
@@ -402,7 +433,7 @@ These Minecraft chat commands only work in Minecraft's world (the `sp_mc_*` maps
 Minecraft's Advancements screen has a **Portalcraft** tab: 17 advancements for Portal 2's story, from getting the
 Portal Gun to escaping the facility. They come as the story gets there (a line of dialogue, a map you arrive at, the
 gel pipes connecting, your first ride in an excursion funnel), plus a few of your own doing: drinking a gel potion,
-turning on No Portal Gun mode. Each one pops up in the corner, in either mode. (Minecraft's other pop-ups stay hidden.)
+turning on No Portal Gun mode, and a hidden one in Minecraft's own world. Each one pops up in the corner, in either mode. (Minecraft's other pop-ups stay hidden.)
 
 ## Minecraft Music
 Minecraft's pause menu > **Portalcraft...** > **Music...** > **Minecraft Music** plays Minecraft's music instead of
@@ -494,22 +525,26 @@ are filled in by the game: the page warns if one goes missing.
 ## Portal 2's console: Portalcraft's own settings
 Type these into Portal 2's console (` key). They are there once a map has loaded, and go back to their defaults when
 Portal 2 closes; typing just the name shows the value and what it does.
-- `mc_function_key_toggle 1`: Minecraft's function keys work in Portal mode too. F1 hides Minecraft's HUD, F2 takes a
-  Minecraft screenshot, F3 (and the F3 + key combinations) shows Minecraft's debug screen. F4, F6 to F10 and F12 go to
-  Minecraft as well, in both modes, instead of Portal 2's binds on them. F5 and F11 stay as they were. `0` (the
-  default) turns it off.
-- `player_size_x`, `player_size_y`, `player_size_z`: the player's size in blocks, from 0.1 to 16. x runs along
-  Minecraft's east-west axis, z north-south, y is the height; Minecraft's own size is 0.6, 1.8, 0.6. The eye sits at
-  nine tenths of the height, and crouching and swimming shrink in proportion. Minecraft's player is scaled with the
-  height (its own box stays square). Any size other than Minecraft's is yours in both modes; otherwise Portal mode is
-  Chell's size, as always.
-- `mc_portal_size` (**Smaller Portals**): `mc_portal_size small` makes every portal 48 x 96 units (1.5 x 3 blocks;
+- `mc_function_key_toggle 1`: Minecraft's function keys work in Portal mode too, instead of Portal 2's binds on them.
+  F1 hides Minecraft's HUD, F2 takes a Minecraft screenshot, F3 (and the F3 + key combinations) shows Minecraft's debug
+  screen, and F5 switches the camera as in Minecraft (Minecraft's player stands in for Chell while it's on). F4 and F6
+  to F12 stay Portal 2's: Minecraft has no use for them. `0` (the default) turns it off.
+- `player_size_x`, `player_size_y`, `player_size_z`: the player's size in blocks, from 0.1 to 16, in both modes. x runs
+  along Minecraft's east-west axis, z north-south, y is the height; Minecraft's own size is 0.6, 1.8, 0.6, and any of
+  the three left at `0` (the default) is Minecraft's. The eye sits at nine tenths of the height, and crouching and
+  swimming shrink in proportion. Minecraft's player is scaled with the height (its own box stays square). With all
+  three at `0`, Portal mode is Chell's size, as always (so `player_size_y 1.8` is the way to be Minecraft's size there).
+- `mc_portal_size` (**Smaller Portals**): `mc_portal_size small` makes every portal 32 x 64 units (1 x 2 blocks;
   Portal 2's own are 64 x 112), and `mc_portal_size <width> <height>` any size from 16 x 32 up to Portal 2's own, in
   units (32 to a block). `mc_portal_size off` goes back to Portal 2's size. Unlike the other settings it's kept (in
   `runtime\portal_size`). Smaller portals go where Portal 2's wouldn't fit: on Minecraft's portalable blocks they take
-  the blocks their size covers (2 x 3 for `small`), and on Portal 2's own white surfaces they go on strips too narrow or
+  the blocks their size covers (1 x 2 for `small`), and on Portal 2's own white surfaces they go on strips too narrow or
   too short for a normal portal (a shot near a strip's edge slides onto it). The glow ring around a portal stays Portal
   2's size.
+- `mc_interaction 1`: in Portal mode, crouch + left click is Minecraft's left click (break blocks, hit mobs) and
+  crouch + right click its right click (open chests and doors, place blocks, use items), not the portal gun's.
+  Minecraft's HUD shows in Portal mode while it's on, and the mouse wheel goes through the hotbar instead of running
+  Portal 2's binds on it.
 - `cl_show_mcstandin 1` (debugging): draws the invisible boxes that stand in for Minecraft's blocks in Portal 2 (what
   you stand on, what lasers stop at) near you, through walls: green for blocks, yellow for the laser twins of blocks
   beside a beam, blue for floors over goo.
